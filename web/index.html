@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Monitor de recursos · Laboratorio de sistemas</title>
+    <link rel="stylesheet" href="estilo.css" />
+    <script src="panel.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap barra">
+        <strong
+          ><span class="simbolo" aria-hidden="true">▦</span> Laboratorio de
+          sistemas</strong
+        ><span>Universidad del Valle</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="titulo">
+        <div>
+          <p class="kicker">INGENIERÍA DE SISTEMAS &nbsp;/&nbsp; TULUÁ</p>
+          <h1>Monitor de recursos</h1>
+        </div>
+        <span class="estado" id="estado" role="status">Conectando…</span>
+      </div>
+      <section class="tarjetas" aria-label="Última muestra">
+        <article>
+          <h2><i class="punto cpu"></i>Procesador</h2>
+          <b id="cpu">—</b>
+          <p>Actividad de CPU de Linux</p>
+        </article>
+        <article>
+          <h2><i class="punto memoria"></i>Memoria</h2>
+          <b id="memoria">—</b>
+          <p>RAM en uso de la máquina Linux</p>
+        </article>
+        <article>
+          <h2><i class="punto disco"></i>Disco</h2>
+          <b id="disco">—</b>
+          <p>Espacio usado en el volumen raíz de la API</p>
+        </article>
+      </section>
+      <section class="grafica">
+        <div class="encabezado">
+          <div>
+            <h2>Historial de uso</h2>
+            <p>Últimas 60 muestras · Intervalo de 5 segundos</p>
+          </div>
+          <div class="selector" aria-label="Serie visible">
+            <button data-serie="cpu" aria-pressed="true">CPU</button
+            ><button data-serie="memoria" aria-pressed="false">Memoria</button
+            ><button data-serie="disco" aria-pressed="false">Disco</button>
+          </div>
+        </div>
+        <canvas
+          id="trazo"
+          role="img"
+          aria-label="Historial de uso en porcentaje"
+        ></canvas>
+        <p id="intervalo" class="pie">Esperando la primera lectura…</p>
+      </section>
+      <footer>
+        <div>
+          <h2>Equipo de trabajo</h2>
+          <p id="equipo"></p>
+        </div>
+        <a href="/api/salud">Consultar estado de la API ↗</a>
+      </footer>
+    </main>
+  </body>
+</html>
