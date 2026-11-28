@@ -1,0 +1,365 @@
+{
+  "muestras": [
+    {
+      "instante": "2026-11-27T23:57:13.932Z",
+      "cpu": 0.7,
+      "memoria": 8.3,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:57:18.96Z",
+      "cpu": 2.5,
+      "memoria": 8.7,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:57:23.985Z",
+      "cpu": 2.4,
+      "memoria": 8.7,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:57:29.006Z",
+      "cpu": 2.4,
+      "memoria": 7.8,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:57:34.028Z",
+      "cpu": 0.5,
+      "memoria": 7.7,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:57:41.361Z",
+      "cpu": 0.9,
+      "memoria": 8.4,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:57:46.384Z",
+      "cpu": 0.6,
+      "memoria": 8.3,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:57:51.414Z",
+      "cpu": 0.8,
+      "memoria": 8.2,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:57:56.435Z",
+      "cpu": 0.4,
+      "memoria": 8.2,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:58:01.457Z",
+      "cpu": 0.3,
+      "memoria": 8,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:58:06.467Z",
+      "cpu": 0.4,
+      "memoria": 7.9,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:58:11.473Z",
+      "cpu": 0.3,
+      "memoria": 8,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:58:16.502Z",
+      "cpu": 0.2,
+      "memoria": 8,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:58:21.54Z",
+      "cpu": 0.7,
+      "memoria": 7.9,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:58:26.578Z",
+      "cpu": 0.4,
+      "memoria": 7.9,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:58:31.597Z",
+      "cpu": 0.5,
+      "memoria": 7.9,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:58:36.62Z",
+      "cpu": 0.3,
+      "memoria": 7.9,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:58:41.642Z",
+      "cpu": 0.4,
+      "memoria": 7.9,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:58:46.666Z",
+      "cpu": 0.3,
+      "memoria": 7.9,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:58:51.689Z",
+      "cpu": 0.4,
+      "memoria": 7.9,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:58:56.715Z",
+      "cpu": 0.3,
+      "memoria": 7.9,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:59:01.749Z",
+      "cpu": 0.5,
+      "memoria": 7.9,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:59:06.771Z",
+      "cpu": 0.2,
+      "memoria": 7.9,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:59:11.796Z",
+      "cpu": 0.5,
+      "memoria": 7.9,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:59:16.823Z",
+      "cpu": 0.3,
+      "memoria": 7.9,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:59:21.857Z",
+      "cpu": 0.4,
+      "memoria": 7.9,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:59:26.896Z",
+      "cpu": 0.3,
+      "memoria": 7.9,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:59:31.918Z",
+      "cpu": 0.5,
+      "memoria": 7.9,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:59:36.934Z",
+      "cpu": 0.2,
+      "memoria": 7.9,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:59:41.967Z",
+      "cpu": 0.5,
+      "memoria": 7.9,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:59:46.991Z",
+      "cpu": 0.6,
+      "memoria": 7.6,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:59:52.003Z",
+      "cpu": 0.6,
+      "memoria": 7.7,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-27T23:59:57.024Z",
+      "cpu": 0.3,
+      "memoria": 7.7,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:00:02.043Z",
+      "cpu": 0.4,
+      "memoria": 7.7,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:00:07.061Z",
+      "cpu": 0.2,
+      "memoria": 7.6,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:00:12.093Z",
+      "cpu": 0.5,
+      "memoria": 7.6,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:00:17.124Z",
+      "cpu": 0.3,
+      "memoria": 7.6,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:00:22.148Z",
+      "cpu": 0.5,
+      "memoria": 7.6,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:00:27.171Z",
+      "cpu": 0.3,
+      "memoria": 7.6,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:00:32.199Z",
+      "cpu": 0.5,
+      "memoria": 7.5,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:00:37.224Z",
+      "cpu": 0.4,
+      "memoria": 7.6,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:00:42.248Z",
+      "cpu": 0.6,
+      "memoria": 7.6,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:00:47.272Z",
+      "cpu": 0.4,
+      "memoria": 7.6,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:00:52.288Z",
+      "cpu": 0.5,
+      "memoria": 7.5,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:00:57.308Z",
+      "cpu": 0.3,
+      "memoria": 7.5,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:01:02.329Z",
+      "cpu": 0.5,
+      "memoria": 7.5,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:01:07.36Z",
+      "cpu": 0.3,
+      "memoria": 7.5,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:01:12.393Z",
+      "cpu": 0.5,
+      "memoria": 7.5,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:01:17.412Z",
+      "cpu": 0.2,
+      "memoria": 7.6,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:01:22.435Z",
+      "cpu": 0.5,
+      "memoria": 7.5,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:01:27.462Z",
+      "cpu": 0.2,
+      "memoria": 7.6,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:01:32.495Z",
+      "cpu": 0.4,
+      "memoria": 7.6,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:01:37.519Z",
+      "cpu": 0.3,
+      "memoria": 7.5,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:01:42.55Z",
+      "cpu": 0.4,
+      "memoria": 7.6,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:01:47.578Z",
+      "cpu": 0.2,
+      "memoria": 7.6,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:01:52.609Z",
+      "cpu": 0.5,
+      "memoria": 7.6,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:01:57.627Z",
+      "cpu": 0.2,
+      "memoria": 7.5,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:02:02.636Z",
+      "cpu": 0.5,
+      "memoria": 7.6,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:02:07.663Z",
+      "cpu": 0.3,
+      "memoria": 7.5,
+      "disco": 0.5
+    },
+    {
+      "instante": "2026-11-28T00:02:12.683Z",
+      "cpu": 0.5,
+      "memoria": 7.5,
+      "disco": 0.5
+    }
+  ],
+  "intervaloSegundos": 5
+}
