@@ -15,5 +15,6 @@ while IFS= read -r line || [[ -n $line ]]; do
     *) printf '%s\n' "$line" ;;
   esac
 done < .env.example > "$tmp"
-ln "$tmp" .env
+ln "$tmp" .env 2>/dev/null || mv -n "$tmp" .env
+chmod 600 .env 2>/dev/null || true
 echo 'Se creó .env con credenciales locales.'

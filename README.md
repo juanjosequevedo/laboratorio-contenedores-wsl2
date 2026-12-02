@@ -1,105 +1,224 @@
-# Laboratorio de sistemas operativos con Docker
+# Laboratorio de Sistemas Operativos con Docker y WSL2
 
-Entorno de desarrollo para Ingeniería de Sistemas, Universidad del Valle, Sede Tuluá. Nginx sirve un monitor de recursos que toma una muestra cada cinco segundos. Express calcula uso de CPU, memoria y disco, y guarda las lecturas en PostgreSQL durante 24 horas. pgAdmin 4 permite consultar las tablas y JupyterLab incluye un cuaderno que analiza la última muestra.
+**Universidad del Valle · Sede Tuluá · Ingeniería de Sistemas · Sistemas Operativos**
 
-**[Guía de instalación, verificación y entrega (PDF)](docs/Guia-de-laboratorio.pdf)**
+**Integrantes del grupo:**
+- **David Cordoba Garzon** — Código `2559903-3743`
+- **Juan Jose Quevedo Piedrahita** — Código `2559861-3743`
+
+Entorno controlado de cinco contenedores orquestados con **Docker Compose** sobre **Ubuntu en WSL2** desde Windows. **Nginx** publica un panel web responsivo e interactivo y actúa como proxy inverso hacia una API en **Node.js + Express**, que recolecta muestras de uso de **CPU, memoria RAM y disco** cada 5 segundos y las almacena durante 24 horas en **PostgreSQL**. **pgAdmin 4** permite administrar y consultar la base de datos desde el navegador, mientras que **JupyterLab (Python)** ejecuta un cuaderno de análisis conectándose a la API por la red interna de Docker.
+
+- **Guía paso a paso entregable (PDF):** [docs/Guia-de-laboratorio.pdf](docs/Guia-de-laboratorio.pdf)
+- **Demostración pública en Cloudflare Pages:** https://laboratorio-contenedores-wsl2.pages.dev/
+- **Demostración pública en GitHub Pages:** https://juanjosequevedo.github.io/laboratorio-contenedores-wsl2/
+  *(Muestra una captura real y fechada de 60 mediciones tomadas del entorno Docker en WSL2; permanece accesible aunque el computador local esté apagado. Con Docker activo en el equipo local, el monitoreo en vivo opera en `http://localhost:8080`.)*
 
 ![Monitor de recursos con lecturas reales](docs/evidencias/panel.png)
 
-## Arquitectura
+---
+
+## Arquitectura del entorno
 
 ```text
-Windows · navegador
-  ├─ localhost:8080 → web (Nginx) → api:3000 (Express) → db:5432 (PostgreSQL)
-  ├─ localhost:5050 → pgadmin ─────────────────────────→ db:5432
-  └─ localhost:8888 → jupyter (Python) ────────────────→ api:3000
+Windows · Navegador web (interfaz loopback 127.0.0.1)
+  ├─ 127.0.0.1:8080 ──► web (Nginx) ── /api/* ──► api:3000 (Node.js + Express) ──► db:5432 (PostgreSQL 17)
+  ├─ 127.0.0.1:5050 ──► pgadmin (pgAdmin 4) ─────────────────────────────────────► db:5432
+  └─ 127.0.0.1:8888 ──► jupyter (JupyterLab · Python 3.12) ──────────────────────► api:3000
 ```
 
-Los contenedores comparten la red bridge `laboratorio`. Los puertos de Windows se publican sobre la interfaz de loopback. Los volúmenes `datos`, `preferencias` y `cuadernos` guardan la base, la configuración de pgAdmin y los notebooks. La API usa el rol `monitor`. El rol `administrador` gestiona la base desde pgAdmin o psql.
+| Servicio Compose | Imagen / Construcción | Puerto en Windows | Acceso en red interna | Volumen / Montaje |
+| :--- | :--- | :--- | :--- | :--- |
+| `web` | `nginx:stable-alpine` | `127.0.0.1:8080` | `web:80` | `./web` y `./nginx/default.conf` (`ro`) |
+| `api` | `./api` (`node:24-alpine`) | No expuesto al host | `api:3000` | Sin estado (escribe en `db`) |
+| `db` | `postgres:17-alpine` | No expuesto al host | `db:5432` | Volumen `datos` + `./db/iniciar.sh` (`ro`) |
+| `pgadmin` | `dpage/pgadmin4:9.19` | `127.0.0.1:5050` | `pgadmin:80` | Volumen `preferencias` + `./pgadmin/servers.json` (`ro`) |
+| `jupyter` | `./jupyter` (`python:3.12-slim`) | `127.0.0.1:8888` | `jupyter:8888` | Volumen `cuadernos` (`recursos.ipynb`) |
 
-La CPU se calcula por diferencia de contadores de `/proc/stat`. La memoria se calcula como `100 × (MemTotal − MemAvailable) / MemTotal`. Ambas métricas corresponden al Linux visible desde la API en WSL2. El disco se mide en la raíz del contenedor, mediante `statfs('/')`. La gráfica permite explorar hasta 60 lecturas. Las consultas SQL dan acceso a las últimas 24 horas.
+### Alcance exacto de las métricas y decisión de diseño
 
-## Requisitos e instalación
+- **Procesador (CPU — Linux en WSL2):** porcentaje global de uso entre dos lecturas sucesivas de `/proc/stat`, descontando `idle` e `iowait`. Representa la actividad de los procesadores lógicos asignados a la máquina virtual Linux compartida en WSL2.
+- **Memoria RAM (Linux en WSL2):** calculada como `100 × (MemTotal − MemAvailable) / MemTotal` a partir de `/proc/meminfo` del kernel Linux en WSL2.
+- **Disco raíz (Contenedor de la API):** calculado mediante `statfs('/')` como `100 × (blocks − bfree) / blocks` sobre el sistema de archivos raíz visible desde el contenedor `api`.
+- **Integración Node.js/Express + Python:** el enunciado recomienda Python para el monitoreo (dejándolo libre) y exige expresamente un servidor de aplicaciones en **Node.js con Express** conectado a **PostgreSQL**, además de **JupyterLab**. Para evitar duplicar recolectores sobre `/proc`, el muestreo cada 5 s y los endpoints JSON (`GET /api/salud` y `GET /api/metricas`) se unifican en **Express** usando el rol de mínimo privilegio `monitor`, mientras que **Python 3.12** en **JupyterLab** consulta `http://api:3000/api/metricas` para inspeccionar y analizar las lecturas reales.
 
-Se necesitan Windows con WSL2 y virtualización habilitada, Ubuntu con systemd, acceso a Internet para la primera construcción y una cuenta de usuario con sudo. Para publicar se requiere acceso a un repositorio de GitHub.
+---
 
-1. En PowerShell, comprueba si Ubuntu aparece con versión 2. Si falta, instala Ubuntu como administrador, reinicia si Windows lo solicita y crea tu usuario Linux.
+## Estructura del proyecto
 
-   ```powershell
-   wsl --list --verbose
-   # Solo para una instalación nueva
-   wsl --install -d Ubuntu
-   ```
+```text
+entorno-contenedores/
+├── docker-compose.yml       # Orquestación de los 5 servicios, red bridge y 3 volúmenes
+├── .env.example             # Plantilla pública de variables y puertos (sin secretos)
+├── .gitignore               # Excluye .env, node_modules, cachés y registros locales
+├── .gitattributes           # Garantiza saltos de línea LF en scripts Linux al clonar en Windows
+├── scripts/configurar.sh    # Genera .env privado (permisos 0600) con claves aleatorias
+├── web/                     # Interfaz HTML5, hoja de estilos, gráfica Canvas y equipo.json
+├── nginx/default.conf       # Servidor estático y proxy inverso /api/ con DNS interno 127.0.0.11
+├── api/                     # Dockerfile (USER node), package-lock.json y servidor Express
+├── db/iniciar.sh            # Script de arranque SQL: crea rol monitor, tabla muestras y permisos
+├── pgadmin/servers.json     # Pre-registro del servidor PostgreSQL ("Laboratorio WSL2")
+├── jupyter/                 # Dockerfile (USER estudiante) y cuaderno recursos.ipynb
+└── docs/                    # Guia-de-laboratorio.pdf y capturas en docs/evidencias/
+```
 
-2. En Ubuntu, instala el motor y las herramientas desde los repositorios de la distribución. Inicia Docker y comprueba que responden cliente, servidor y Compose.
+---
 
-   ```bash
-   sudo apt update
-   sudo apt install -y docker.io docker-compose-v2 docker-buildx git openssl curl
-   sudo systemctl enable --now docker
-   sudo docker version
-   sudo docker compose version
-   git --version
-   ```
+## Requisitos previos
 
-3. Extrae el ZIP o clona el repositorio. En Ubuntu, abre la carpeta que contiene `docker-compose.yml`. El script genera un archivo `.env` privado a partir de `.env.example` y conserva uno preexistente. Completa la lista de nombres en [web/equipo.json](web/equipo.json).
+- Windows 10/11 con virtualización activa en BIOS/UEFI y **WSL2**.
+- Distribución **Ubuntu** en WSL2 con `systemd` activo como PID 1.
+- Conexión a Internet durante la primera construcción de imágenes.
+- Referencia verificada en este laboratorio: **Ubuntu 26.04.1 LTS (WSL2)**, **Docker Engine 29.1.3**, **Docker Compose v2.40.3** y **Git 2.53.0** (también compatible con Ubuntu 22.04/24.04 LTS o Docker Desktop con integración WSL2).
 
-   ```bash
-   bash scripts/configurar.sh
-   sudo docker compose config --quiet
-   sudo docker compose up -d --build
-   sudo docker compose ps
-   ```
+---
 
-4. Abre el [monitor](http://localhost:8080). Verifica la API y el historial desde la terminal. La primera muestra tarda unos cinco segundos.
+## Pasos de instalación (desde cero)
+
+### 1. Verificar o instalar WSL2 desde Windows
+
+En **PowerShell (Windows)**, comprueba que Ubuntu aparezca con `VERSION 2`:
+
+```powershell
+wsl --list --verbose
+```
+
+Si aún no tienes Ubuntu instalado, abre **PowerShell como Administrador**, instálalo, reinicia si Windows lo solicita y crea tu usuario Linux:
+
+```powershell
+wsl --install -d Ubuntu
+```
+
+### 2. Instalar Docker Engine, Docker Compose y Git en Ubuntu
+
+Abre la terminal **Bash de Ubuntu (WSL2)**. Comprueba que `systemd` sea el proceso inicial (`PID 1`) e instala el motor Docker, el plugin Compose v2, Buildx, Git y herramientas de red:
+
+```bash
+ps -p 1 -o comm=
+sudo apt update
+sudo apt install -y docker.io docker-compose-v2 docker-buildx git openssl curl
+```
+
+Habilita e inicia el servicio Docker (o levántalo manualmente con `sudo systemctl start docker` cuando abras una nueva sesión en WSL2 sin arranque automático) y verifica las versiones instaladas:
+
+```bash
+sudo systemctl enable --now docker
+sudo systemctl start docker
+systemctl is-active docker
+sudo docker version
+sudo docker compose version
+git --version
+```
+
+> **Permisos de usuario en Ubuntu (opcional):** por defecto el socket `/var/run/docker.sock` pertenece a `root:docker`. Puedes ejecutar Docker anteponiendo `sudo` (como en los bloques siguientes, que funcionan de inmediato en cualquier instalación limpia) o autorizar tu usuario habitual con `sudo usermod -aG docker "$USER"` y `newgrp docker` para ejecutar `docker` sin `sudo`. Mantén siempre los archivos del proyecto y Git bajo tu usuario normal, nunca como `root`.
+
+### 3. Configurar credenciales privadas e integrantes
+
+Clona el repositorio (o extrae el ZIP) y entra a la carpeta raíz desde **Bash en Ubuntu (WSL2)**:
+
+```bash
+git clone https://github.com/juanjosequevedo/laboratorio-contenedores-wsl2.git
+cd laboratorio-contenedores-wsl2
+```
+
+Genera el archivo privado `.env` con contraseñas aleatorias de 48 caracteres hexadecimales (si `.env` ya existe, el script lo respeta):
+
+```bash
+bash scripts/configurar.sh
+```
+
+Edita `web/equipo.json` para registrar los nombres de los integrantes del grupo en el arreglo `"integrantes"` y valida la sintaxis de `docker-compose.yml`:
+
+```bash
+sudo docker compose config --quiet
+sudo docker compose config --services
+```
+
+### 4. Construir e iniciar los cinco contenedores
+
+Construye las imágenes locales (`api` y `jupyter`), descarga las oficiales (`nginx`, `postgres`, `pgadmin4`) y levanta el entorno en segundo plano:
+
+```bash
+sudo docker compose up -d --build
+sudo docker compose ps
+```
+
+### 5. Verificar el panel web, la API, pgAdmin y JupyterLab
+
+1. **Panel de monitoreo (Nginx + API):** abre `http://localhost:8080` en tu navegador de Windows. Espera 5 segundos para la primera muestra, alterna entre **CPU**, **Memoria** y **Disco**, y comprueba desde Ubuntu los endpoints JSON:
 
    ```bash
    curl -fsS http://localhost:8080/api/salud
    curl -fsS http://localhost:8080/api/metricas
    ```
 
-   La ruta de salud devuelve `{"estado":"ok","base":"laboratorio","nodo":"<id>"}`. La ruta de métricas devuelve una lista ordenada con `instante`, `cpu`, `memoria` y `disco`.
+   - `/api/salud` responde `{"estado":"ok","base":"laboratorio","nodo":"<id-contenedor>"}`.
+   - `/api/metricas` responde `{"intervaloSegundos":5,"muestras":[{"instante":"...","cpu":...,"memoria":...,"disco":...}]}`.
 
-## Administración y análisis
+2. **PostgreSQL y pgAdmin 4:** consulta en ` .env` los valores generados (`cat .env` en privado). Abre `http://localhost:5050`, inicia sesión con `PGADMIN_DEFAULT_EMAIL` y `PGADMIN_DEFAULT_PASSWORD`, despliega **Laboratorio → Laboratorio WSL2** e introduce el valor de `POSTGRES_PASSWORD` para el usuario `administrador` (host interno `db`, puerto `5432`, base `laboratorio`). También puedes verificar desde la terminal:
 
-- **pgAdmin 4.** Abre [localhost:5050](http://localhost:5050) e ingresa con `PGADMIN_DEFAULT_EMAIL` y `PGADMIN_DEFAULT_PASSWORD` de tu `.env`. Selecciona **Laboratorio → Laboratorio WSL2**. Usa `POSTGRES_PASSWORD` para el usuario `administrador`. La conexión registrada usa host `db`, puerto `5432` y base `laboratorio`.
-- **JupyterLab.** Abre [localhost:8888/lab](http://localhost:8888/lab) e introduce `JUPYTER_TOKEN` cuando se solicite. Abre `recursos.ipynb` y ejecuta su celda con **Shift + Enter**. El código consulta la API desde la red interna.
-- **Configuración local.** Los valores `WEB_PORT`, `PGADMIN_PORT` y `JUPYTER_PORT` permiten cambiar los puertos de Windows. Aplica los cambios con `sudo docker compose up -d`. Las claves de una base o cuenta de pgAdmin ya inicializada se modifican también en el propio servicio.
+   ```bash
+   sudo docker compose exec db psql -U administrador -d laboratorio \
+     -c "SELECT instante, cpu, memoria, disco FROM muestras ORDER BY instante DESC LIMIT 3;"
+   ```
 
-Para contrastar las tarjetas con la base de datos, ejecuta dentro de Ubuntu:
+3. **JupyterLab:** abre `http://localhost:8888/lab`, ingresa el valor de `JUPYTER_TOKEN` de tu `.env`, abre `recursos.ipynb` y ejecuta la celda con **Shift + Enter** para leer `http://api:3000/api/metricas` desde Python.
+
+---
+
+## Comandos utilizados para administrar el entorno
+
+Ejecuta estos comandos en **Bash (Ubuntu WSL2)** desde la carpeta raíz del proyecto:
 
 ```bash
-sudo docker compose exec db psql -U administrador -d laboratorio \
-  -c "SELECT instante, cpu, memoria, disco FROM muestras ORDER BY instante DESC LIMIT 3;"
-```
+# Levantar el motor Docker si estaba detenido en WSL2
+sudo systemctl start docker
 
-Para revisar procesos, registros, red y volúmenes, usa estos comandos desde la raíz del proyecto:
-
-```bash
+# Listar contenedores en ejecución y sus puertos publicados
 sudo docker ps
+
+# Consultar las últimas 20 líneas de registro del contenedor de la API
 sudo docker logs --tail 20 "$(sudo docker compose ps -q api)"
+
+# Abrir una shell interactiva dentro del contenedor de la API y validar DNS/disco
 sudo docker exec -it "$(sudo docker compose ps -q api)" sh
-# Dentro del contenedor, escribe exit para volver a Ubuntu.
+# Dentro del contenedor: id && df -h / && getent hosts db && exit
+
+# Inspeccionar estado interno, redes bridge, volúmenes persistentes y uso de recursos
+sudo docker inspect --format '{{.State.Status}}' "$(sudo docker compose ps -q api)"
 sudo docker network ls
 sudo docker volume ls
 sudo docker stats --no-stream
+
+# Reiniciar un servicio específico y comprobar su recuperación tras el proxy
 sudo docker compose restart api
-```
+curl --retry 8 --retry-all-errors -fsS http://localhost:8080/api/salud
 
-Para detener y volver a iniciar conservando los datos:
-
-```bash
+# Detener los contenedores conservando los volúmenes de datos y volver a levantarlos
 sudo docker compose down
 sudo docker compose up -d
+
+# Tareas básicas de administración Linux en Ubuntu WSL2
+uname -r && free -h && df -h /
 ```
 
-## Evidencias
+> **Buenas prácticas aplicadas:** credenciales fuera de Git mediante `.gitignore` y permisos `0600` (`umask 077`); publicación de puertos restringida a `127.0.0.1`; ejecución sin privilegios (`USER node` y `USER estudiante`); rol SQL `monitor` con permisos mínimos; verificaciones de salud (`healthcheck`) antes de enrutar tráfico; y precaución de no usar `docker compose down -v` salvo que se desee borrar deliberadamente la base de datos.
 
-- [Panel con muestras de CPU, RAM y disco](docs/evidencias/panel.png)
-- [Estado de los cinco servicios](docs/evidencias/servicios.png)
-- [Cuaderno ejecutado desde JupyterLab](docs/evidencias/cuaderno.png)
-- [Servidor PostgreSQL conectado desde pgAdmin](docs/evidencias/pgadmin.png)
+---
 
-## Publicación
+## Evidencias de funcionamiento
 
-El repositorio incluye código, guía, configuración de ejemplo y capturas. `.gitignore` excluye `.env`. Desde una copia descomprimida, sigue la sección **Publicar y documentar** de la guía para inicializar Git, crear el primer commit y subirlo a la cuenta del grupo. El PDF de `docs/` es la guía que se adjunta en la actividad del curso.
+### 1. Estado de los cinco servicios en Ubuntu WSL2
+![Estado de los cinco servicios](docs/evidencias/servicios.png)
+
+### 2. Cuaderno de Python ejecutado en JupyterLab
+![Cuaderno ejecutado desde JupyterLab](docs/evidencias/cuaderno.png)
+
+### 3. Servidor PostgreSQL conectado en pgAdmin 4
+![Servidor PostgreSQL conectado desde pgAdmin](docs/evidencias/pgadmin.png)
+
+---
+
+## Publicación en GitHub
+
+- **Rama `main`:** contiene el entorno Docker completo, código fuente, `.env.example`, `README.md`, `docs/Guia-de-laboratorio.pdf` y capturas en `docs/evidencias/`. Antes de cada commit verifica con `git check-ignore .env` que el archivo `.env` privado permanezca excluido.
+- **Rama `gh-pages`:** publica únicamente los archivos estáticos del panel (`index.html` en `data-modo="captura"`, `estilo.css`, `panel.js`, `equipo.json`, `metricas.json` y `.nojekyll`) en `https://juanjosequevedo.github.io/laboratorio-contenedores-wsl2/`, diferenciando visualmente la captura histórica del monitoreo en vivo en Docker.
